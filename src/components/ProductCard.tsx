@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Heart, Bookmark, Eye, MessageCircle, MapPin, Star } from 'lucide-react';
+import { Heart, Bookmark, Eye, MessageCircle, MapPin, Star, Share2 } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 import { CommentsModal } from './CommentsModal';
 import { sampleComments, sampleUsers } from '../data/dummyData';
 import type { Product, Comment } from '../data/dummyData';
@@ -10,6 +11,7 @@ interface ProductCardProps {
   onLike?: (productId: string) => void;
   onSave?: (productId: string) => void;
   onMessage?: (sellerId: string) => void;
+  onShare?: (productId: string) => void;
   className?: string;
 }
 
@@ -18,8 +20,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   onLike,
   onSave,
   onMessage,
+  onShare,
   className = '',
 }) => {
+  const { toast } = useToast();
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isLiked, setIsLiked] = useState(product.isLiked);
   const [isSaved, setIsSaved] = useState(product.isSaved);
@@ -76,6 +80,46 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         ? { ...comment, isLiked: !comment.isLiked, likes: comment.isLiked ? comment.likes - 1 : comment.likes + 1 }
         : comment
     ));
+  };
+
+  const handleShare = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    
+    const shareData = {
+      title: product.title,
+      text: `Check out this ${product.condition} ${product.category.toLowerCase()} for ${formatPrice(product.price)}`,
+      url: `${window.location.origin}/product/${product.id}`,
+    };
+
+    // Check if navigator.share is available (mobile browsers)
+    if (navigator.share) {
+      try {
+        await navigator.share(shareData);
+        onShare?.(product.id);
+      } catch (error) {
+        console.log('Share cancelled or failed:', error);
+      }
+    } else {
+      // Fallback: copy to clipboard for desktop
+      try {
+        await navigator.clipboard.writeText(`${window.location.origin}/product/${product.id}`);
+        toast({
+          title: "Link copied!",
+          description: "Product link has been copied to your clipboard.",
+          duration: 3000,
+        });
+        onShare?.(product.id);
+      } catch (error) {
+        console.error('Failed to copy link:', error);
+        toast({
+          title: "Share failed",
+          description: "Unable to copy link. Please try again.",
+          variant: "destructive",
+          duration: 3000,
+        });
+      }
+    }
   };
 
   const nextImage = (e: React.MouseEvent) => {
@@ -254,6 +298,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             >
               <MessageCircle className="w-4 h-4" />
               {comments.length}
+            </button>
+
+            <button
+              onClick={handleShare}
+              className="flex items-center gap-1 text-xs text-neutral-500 hover:text-neutral-700"
+            >
+              <Share2 className="w-4 h-4" />
             </button>
           </div>
 

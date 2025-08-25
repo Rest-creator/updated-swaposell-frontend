@@ -3,7 +3,9 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { useState, useEffect } from "react";
 import { Navbar } from "./components/Navbar";
+import { ComingSoonModal } from "./components/ComingSoonModal";
 import { Home } from "./pages/Home";
 import { Feed } from "./pages/Feed";
 import { ProductDetail } from "./pages/ProductDetail";
@@ -15,7 +17,20 @@ import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
 
-const App = () => (
+const App = () => {
+  const [showComingSoon, setShowComingSoon] = useState(false);
+
+  useEffect(() => {
+    const handleClick = () => {
+      setShowComingSoon(true);
+    };
+
+    // Add click listener to capture all clicks
+    document.addEventListener('click', handleClick);
+    return () => document.removeEventListener('click', handleClick);
+  }, []);
+
+  return (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <Toaster />
@@ -37,8 +52,15 @@ const App = () => (
           </Routes>
         </div>
       </BrowserRouter>
+      
+      {/* Coming Soon Modal */}
+      <ComingSoonModal
+        isOpen={showComingSoon}
+        onClose={() => setShowComingSoon(false)}
+      />
     </TooltipProvider>
   </QueryClientProvider>
-);
+  );
+};
 
 export default App;

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, Heart, Bookmark, Share2, Flag, Eye, MessageCircle, MapPin, Calendar, Package } from 'lucide-react';
+import { ArrowLeft, Heart, Bookmark, Share2, Flag, Eye, MessageCircle, MapPin, Calendar, Package, Check } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 import { ProductCard } from '../components/ProductCard';
 import { SellerCard } from '../components/SellerCard';
 import { CommentCard } from '../components/CommentCard';
@@ -9,6 +10,7 @@ import type { Comment } from '../data/dummyData';
 
 export const ProductDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
+  const { toast } = useToast();
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [newComment, setNewComment] = useState('');
   const [comments, setComments] = useState(sampleComments);
@@ -90,6 +92,41 @@ export const ProductDetail: React.FC = () => {
     ));
   };
 
+  const handleShare = async () => {
+    const shareData = {
+      title: product.title,
+      text: `Check out this ${product.condition} ${product.category.toLowerCase()} for ${formatPrice(product.price)}`,
+      url: window.location.href,
+    };
+
+    // Check if navigator.share is available (mobile browsers)
+    if (navigator.share) {
+      try {
+        await navigator.share(shareData);
+      } catch (error) {
+        console.log('Share cancelled or failed:', error);
+      }
+    } else {
+      // Fallback: copy to clipboard for desktop
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        toast({
+          title: "Link copied!",
+          description: "Product link has been copied to your clipboard.",
+          duration: 3000,
+        });
+      } catch (error) {
+        console.error('Failed to copy link:', error);
+        toast({
+          title: "Share failed",
+          description: "Unable to copy link. Please try again.",
+          variant: "destructive",
+          duration: 3000,
+        });
+      }
+    }
+  };
+
   return (
     <div className="min-h-screen bg-white">
       {/* Header */}
@@ -105,7 +142,10 @@ export const ProductDetail: React.FC = () => {
             </Link>
             
             <div className="flex items-center gap-2">
-              <button className="p-2 text-neutral-600 hover:text-neutral-800 hover:bg-neutral-100 rounded-lg transition-all">
+              <button 
+                onClick={handleShare}
+                className="p-2 text-neutral-600 hover:text-neutral-800 hover:bg-neutral-100 rounded-lg transition-all"
+              >
                 <Share2 className="w-5 h-5" />
               </button>
               <button className="p-2 text-neutral-600 hover:text-neutral-800 hover:bg-neutral-100 rounded-lg transition-all">

@@ -62,6 +62,10 @@ export const Feed: React.FC = () => {
     console.log('Message seller:', sellerId);
   };
 
+  const handleShare = (productId: string) => {
+    console.log('Product shared:', productId);
+  };
+
   // Infinite scroll effect
   useEffect(() => {
     const handleScroll = () => {
@@ -154,6 +158,7 @@ export const Feed: React.FC = () => {
               onLike={handleLike}
               onSave={handleSave}
               onMessage={handleMessage}
+              onShare={handleShare}
               className="animate-fade-in"
             />
           ))}

@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Heart, Bookmark, Eye, MessageCircle, MapPin, Star } from 'lucide-react';
-import type { Product } from '../data/dummyData';
+import { CommentsModal } from './CommentsModal';
+import { sampleComments, sampleUsers } from '../data/dummyData';
+import type { Product, Comment } from '../data/dummyData';
 
 interface ProductCardProps {
   product: Product;
@@ -23,6 +25,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const [isSaved, setIsSaved] = useState(product.isSaved);
   const [likes, setLikes] = useState(product.likes);
   const [saves, setSaves] = useState(product.saves);
+  const [showComments, setShowComments] = useState(false);
+  const [comments, setComments] = useState<Comment[]>(sampleComments.slice(0, 2)); // Sample comments for demo
 
   const handleLike = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -46,6 +50,32 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     e.preventDefault();
     e.stopPropagation();
     onMessage?.(product.seller.id);
+  };
+
+  const handleComments = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setShowComments(true);
+  };
+
+  const handleAddComment = (content: string) => {
+    const newComment: Comment = {
+      id: `comment-${Date.now()}`,
+      user: sampleUsers[0], // Current user
+      content,
+      timestamp: new Date().toISOString(),
+      likes: 0,
+      isLiked: false,
+    };
+    setComments(prev => [newComment, ...prev]);
+  };
+
+  const handleLikeComment = (commentId: string) => {
+    setComments(prev => prev.map(comment => 
+      comment.id === commentId 
+        ? { ...comment, isLiked: !comment.isLiked, likes: comment.isLiked ? comment.likes - 1 : comment.likes + 1 }
+        : comment
+    ));
   };
 
   const nextImage = (e: React.MouseEvent) => {
@@ -218,21 +248,35 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               {product.views}
             </div>
 
-            <div className="flex items-center gap-1 text-xs text-neutral-500">
-              <Bookmark className="w-4 h-4" />
-              {saves}
-            </div>
+            <button
+              onClick={handleComments}
+              className="flex items-center gap-1 text-xs text-neutral-500 hover:text-neutral-700"
+            >
+              <MessageCircle className="w-4 h-4" />
+              {comments.length}
+            </button>
           </div>
 
           <button
             onClick={handleMessage}
             className="btn-brand text-xs px-3 py-1.5"
           >
-            <MessageCircle className="w-3 h-3 mr-1" />
             Message
           </button>
         </div>
       </div>
+
+      {/* Comments Modal */}
+      <CommentsModal
+        isOpen={showComments}
+        onClose={() => setShowComments(false)}
+        productId={product.id}
+        productTitle={product.title}
+        comments={comments}
+        onAddComment={handleAddComment}
+        onLikeComment={handleLikeComment}
+        currentUser={sampleUsers[0]} // Current user
+      />
     </Link>
   );
 };

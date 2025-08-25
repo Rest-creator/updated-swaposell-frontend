@@ -1,12 +1,17 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Search, TrendingUp, Users, Shield, Zap, Star, ArrowRight } from 'lucide-react';
 import { ProductCard } from '../components/ProductCard';
 import { sampleProducts, sampleUsers } from '../data/dummyData';
 
 export const Home: React.FC = () => {
+  const navigate = useNavigate();
   const featuredProducts = sampleProducts.slice(0, 8);
   const topSellers = sampleUsers.slice(0, 4);
+
+  const handleMessage = (sellerId: string) => {
+    navigate('/messages');
+  };
 
   const features = [
     {
@@ -157,7 +162,7 @@ export const Home: React.FC = () => {
                 product={product}
                 onLike={(id) => console.log('Like', id)}
                 onSave={(id) => console.log('Save', id)}
-                onMessage={(id) => console.log('Message', id)}
+                onMessage={handleMessage}
               />
             ))}
           </div>

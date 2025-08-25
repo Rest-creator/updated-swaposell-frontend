@@ -18,12 +18,49 @@ export default {
 			}
 		},
 		extend: {
+			fontFamily: {
+				'inter': ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+			},
 			colors: {
 				border: 'hsl(var(--border))',
 				input: 'hsl(var(--input))',
 				ring: 'hsl(var(--ring))',
 				background: 'hsl(var(--background))',
 				foreground: 'hsl(var(--foreground))',
+				
+				// Brand Colors
+				brand: {
+					primary: 'hsl(var(--brand-primary))',
+					'primary-hover': 'hsl(var(--brand-primary-hover))',
+					secondary: 'hsl(var(--brand-secondary))',
+				},
+				
+				// Neutral Scale
+				neutral: {
+					50: 'hsl(var(--neutral-50))',
+					100: 'hsl(var(--neutral-100))',
+					200: 'hsl(var(--neutral-200))',
+					300: 'hsl(var(--neutral-300))',
+					400: 'hsl(var(--neutral-400))',
+					500: 'hsl(var(--neutral-500))',
+					600: 'hsl(var(--neutral-600))',
+					700: 'hsl(var(--neutral-700))',
+					800: 'hsl(var(--neutral-800))',
+					900: 'hsl(var(--neutral-900))',
+				},
+				
+				// Status Colors
+				success: 'hsl(var(--success))',
+				'success-light': 'hsl(var(--success-light))',
+				warning: 'hsl(var(--warning))',
+				'warning-light': 'hsl(var(--warning-light))',
+				error: 'hsl(var(--error))',
+				'error-light': 'hsl(var(--error-light))',
+				
+				// Social Colors
+				like: 'hsl(var(--like))',
+				save: 'hsl(var(--save))',
+				message: 'hsl(var(--message))',
 				primary: {
 					DEFAULT: 'hsl(var(--primary))',
 					foreground: 'hsl(var(--primary-foreground))'

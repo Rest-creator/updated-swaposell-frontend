@@ -1,10 +1,18 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Heart, Bookmark, Eye, MessageCircle, MapPin, Star, Share2 } from 'lucide-react';
-import { useToast } from '@/hooks/use-toast';
-import { CommentsModal } from './CommentsModal';
-import { sampleComments, sampleUsers } from '../data/dummyData';
-import type { Product, Comment } from '../data/dummyData';
+import React, { useState } from "react";
+import { Link } from "react-router-dom";
+import {
+  Heart,
+  Bookmark,
+  Eye,
+  MessageCircle,
+  MapPin,
+  Star,
+  Share2,
+} from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { CommentsModal } from "./CommentsModal";
+import { sampleComments, sampleUsers } from "../data/dummyData";
+import type { Product, Comment } from "../data/dummyData";
 
 interface ProductCardProps {
   product: Product;
@@ -21,7 +29,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   onSave,
   onMessage,
   onShare,
-  className = '',
+  className = "",
 }) => {
   const { toast } = useToast();
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
@@ -30,14 +38,16 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const [likes, setLikes] = useState(product.likes);
   const [saves, setSaves] = useState(product.saves);
   const [showComments, setShowComments] = useState(false);
-  const [comments, setComments] = useState<Comment[]>(sampleComments.slice(0, 2)); // Sample comments for demo
+  const [comments, setComments] = useState<Comment[]>(
+    sampleComments.slice(0, 2)
+  ); // Sample comments for demo
 
   const handleLike = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
     const newIsLiked = !isLiked;
     setIsLiked(newIsLiked);
-    setLikes(prev => newIsLiked ? prev + 1 : prev - 1);
+    setLikes((prev) => (newIsLiked ? prev + 1 : prev - 1));
     onLike?.(product.id);
   };
 
@@ -46,7 +56,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     e.stopPropagation();
     const newIsSaved = !isSaved;
     setIsSaved(newIsSaved);
-    setSaves(prev => newIsSaved ? prev + 1 : prev - 1);
+    setSaves((prev) => (newIsSaved ? prev + 1 : prev - 1));
     onSave?.(product.id);
   };
 
@@ -71,24 +81,32 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       likes: 0,
       isLiked: false,
     };
-    setComments(prev => [newComment, ...prev]);
+    setComments((prev) => [newComment, ...prev]);
   };
 
   const handleLikeComment = (commentId: string) => {
-    setComments(prev => prev.map(comment => 
-      comment.id === commentId 
-        ? { ...comment, isLiked: !comment.isLiked, likes: comment.isLiked ? comment.likes - 1 : comment.likes + 1 }
-        : comment
-    ));
+    setComments((prev) =>
+      prev.map((comment) =>
+        comment.id === commentId
+          ? {
+              ...comment,
+              isLiked: !comment.isLiked,
+              likes: comment.isLiked ? comment.likes - 1 : comment.likes + 1,
+            }
+          : comment
+      )
+    );
   };
 
   const handleShare = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    
+
     const shareData = {
       title: product.title,
-      text: `Check out this ${product.condition} ${product.category.toLowerCase()} for ${formatPrice(product.price)}`,
+      text: `Check out this ${
+        product.condition
+      } ${product.category.toLowerCase()} for ${formatPrice(product.price)}`,
       url: `${window.location.origin}/product/${product.id}`,
     };
 
@@ -98,12 +116,14 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         await navigator.share(shareData);
         onShare?.(product.id);
       } catch (error) {
-        console.log('Share cancelled or failed:', error);
+        console.log("Share cancelled or failed:", error);
       }
     } else {
       // Fallback: copy to clipboard for desktop
       try {
-        await navigator.clipboard.writeText(`${window.location.origin}/product/${product.id}`);
+        await navigator.clipboard.writeText(
+          `${window.location.origin}/product/${product.id}`
+        );
         toast({
           title: "Link copied!",
           description: "Product link has been copied to your clipboard.",
@@ -111,7 +131,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         });
         onShare?.(product.id);
       } catch (error) {
-        console.error('Failed to copy link:', error);
+        console.error("Failed to copy link:", error);
         toast({
           title: "Share failed",
           description: "Unable to copy link. Please try again.",
@@ -125,7 +145,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const nextImage = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    setCurrentImageIndex((prev) => 
+    setCurrentImageIndex((prev) =>
       prev === product.images.length - 1 ? 0 : prev + 1
     );
   };
@@ -133,15 +153,15 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const prevImage = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    setCurrentImageIndex((prev) => 
+    setCurrentImageIndex((prev) =>
       prev === 0 ? product.images.length - 1 : prev - 1
     );
   };
 
   const formatPrice = (price: number) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
       minimumFractionDigits: 0,
     }).format(price);
   };
@@ -149,9 +169,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const formatTimeAgo = (dateString: string) => {
     const date = new Date(dateString);
     const now = new Date();
-    const diffInHours = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60));
-    
-    if (diffInHours < 1) return 'Just now';
+    const diffInHours = Math.floor(
+      (now.getTime() - date.getTime()) / (1000 * 60 * 60)
+    );
+
+    if (diffInHours < 1) return "Just now";
     if (diffInHours < 24) return `${diffInHours}h ago`;
     const diffInDays = Math.floor(diffInHours / 24);
     if (diffInDays < 7) return `${diffInDays}d ago`;
@@ -159,7 +181,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   };
 
   return (
-    <Link 
+    <Link
       to={`/product/${product.id}`}
       className={`block card-interactive animate-fade-in ${className}`}
     >
@@ -170,7 +192,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           alt={product.title}
           className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
         />
-        
+
         {/* Image Navigation */}
         {product.images.length > 1 && (
           <>
@@ -186,14 +208,14 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             >
               →
             </button>
-            
+
             {/* Image Dots */}
             <div className="absolute bottom-2 left-1/2 transform -translate-x-1/2 flex space-x-1">
               {product.images.map((_, index) => (
                 <div
                   key={index}
                   className={`w-1.5 h-1.5 rounded-full transition-all duration-200 ${
-                    index === currentImageIndex ? 'bg-white' : 'bg-white/50'
+                    index === currentImageIndex ? "bg-white" : "bg-white/50"
                   }`}
                 />
               ))}
@@ -203,14 +225,21 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
         {/* Condition Badge */}
         <div className="absolute top-2 left-2">
-          <span className={`px-2 py-1 text-xs font-medium rounded-full ${
-            product.condition === 'new' ? 'bg-success text-white' :
-            product.condition === 'like-new' ? 'bg-brand-primary text-white' :
-            product.condition === 'good' ? 'bg-warning text-white' :
-            'bg-neutral-500 text-white'
-          }`}>
-            {product.condition === 'like-new' ? 'Like New' : 
-             product.condition.charAt(0).toUpperCase() + product.condition.slice(1)}
+          <span
+            className={`px-2 py-1 text-xs font-medium rounded-full ${
+              product.condition === "new"
+                ? "bg-success text-white"
+                : product.condition === "like-new"
+                ? "bg-brand-primary text-white"
+                : product.condition === "good"
+                ? "bg-warning text-white"
+                : "bg-neutral-500 text-white"
+            }`}
+          >
+            {product.condition === "like-new"
+              ? "Like New"
+              : product.condition.charAt(0).toUpperCase() +
+                product.condition.slice(1)}
           </span>
         </div>
 
@@ -218,10 +247,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         <button
           onClick={handleSave}
           className={`absolute top-2 right-2 w-8 h-8 rounded-full flex items-center justify-center transition-all duration-200 ${
-            isSaved ? 'bg-save text-white' : 'bg-black/20 hover:bg-black/40 text-white'
+            isSaved
+              ? "bg-save text-white"
+              : "bg-black/20 hover:bg-black/40 text-white"
           }`}
         >
-          <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-current' : ''}`} />
+          <Bookmark className={`w-4 h-4 ${isSaved ? "fill-current" : ""}`} />
         </button>
       </div>
 
@@ -247,10 +278,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         {/* Seller Info */}
         <div className="flex items-center gap-2 mb-3">
           <img
-            src={product.seller.avatar}
+            src={`https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(
+              product.seller.name
+            )}`}
             alt={product.seller.name}
             className="w-6 h-6 rounded-full"
           />
+
           <span className="text-sm text-neutral-600 font-medium">
             {product.seller.name}
           </span>
@@ -271,7 +305,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             <MapPin className="w-3 h-3" />
             {product.location}
           </div>
-          <span>{formatTimeAgo(product.postedAt)}</span>
+          <span>
+            {new Date(product.postedAt).toLocaleDateString("en-GB", {
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+            })}
+          </span>
         </div>
 
         {/* Social Actions */}
@@ -280,13 +320,15 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             <button
               onClick={handleLike}
               className={`flex items-center gap-1 text-xs ${
-                isLiked ? 'text-like' : 'text-neutral-500 hover:text-neutral-700'
+                isLiked
+                  ? "text-like"
+                  : "text-neutral-500 hover:text-neutral-700"
               }`}
             >
-              <Heart className={`w-4 h-4 ${isLiked ? 'fill-current' : ''}`} />
+              <Heart className={`w-4 h-4 ${isLiked ? "fill-current" : ""}`} />
               {likes}
             </button>
-            
+
             <div className="flex items-center gap-1 text-xs text-neutral-500">
               <Eye className="w-4 h-4" />
               {product.views}
